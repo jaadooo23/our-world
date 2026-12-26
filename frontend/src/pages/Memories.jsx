@@ -6,7 +6,7 @@ import { X, Camera, Search, FolderHeart } from "lucide-react"
 import { getCurrentUserName } from "../utils/currentUser"
 import { refreshToken } from "../utils/tokenRefresh"
 
-const API = "http://localhost:8000/api/v1"
+const API = (import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1")
 const token = () => localStorage.getItem("sb_access_token")
 const headers = () => ({
   Authorization: `Bearer ${token()}`,
