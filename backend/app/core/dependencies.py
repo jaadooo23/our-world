@@ -15,9 +15,16 @@ def _find_auth_user_by_email(email: str):
     per_page = 100
     while True:
         result = supabase_admin.auth.admin.list_users(page=page, per_page=per_page)
-        users = getattr(result, "users", None) or []
+
+        # supabase-py versions may return the users directly as a list, while
+        # other response wrappers expose them through a .users attribute.
+        if isinstance(result, list):
+            users = result
+        else:
+            users = getattr(result, "users", None) or []
+
         for user in users:
-            if (user.email or "").strip().lower() == email:
+            if (getattr(user, "email", None) or "").strip().lower() == email:
                 return user
         if len(users) < per_page:
             return None
