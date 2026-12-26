@@ -5,6 +5,7 @@ pydantic-settings
 python-dotenv
 supabase
 google-genai
+groq
 python-multipart
 httpx
 pytest
