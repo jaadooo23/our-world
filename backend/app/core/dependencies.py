@@ -9,6 +9,21 @@ from app.core.config import get_settings
 bearer_scheme = HTTPBearer()
 
 
+def _find_auth_user_by_email(email: str):
+    """Find a Supabase Auth user by email using the supported admin list API."""
+    page = 1
+    per_page = 100
+    while True:
+        result = supabase_admin.auth.admin.list_users(page=page, per_page=per_page)
+        users = getattr(result, "users", None) or []
+        for user in users:
+            if (user.email or "").strip().lower() == email:
+                return user
+        if len(users) < per_page:
+            return None
+        page += 1
+
+
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
 ) -> dict:
@@ -50,13 +65,13 @@ async def get_current_user(
 
         if canonical_email:
             canonical_email = str(canonical_email).strip().lower()
-            canonical_response = supabase_admin.auth.admin.get_user_by_email(canonical_email)
-            if not canonical_response or not canonical_response.user:
+            canonical_user = _find_auth_user_by_email(canonical_email)
+            if not canonical_user:
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail="The canonical account for this login alias could not be found.",
                 )
-            app_user_id = canonical_response.user.id
+            app_user_id = str(canonical_user.id)
 
         return {"id": app_user_id, "email": response.user.email}
     except HTTPException:
