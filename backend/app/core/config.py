@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     supabase_secret_key: str
     database_url: str
 
+    # Auth account aliases (JSON: {"alias@email.com": "canonical@email.com"})
+    account_email_aliases: str = "{}"
+
     # App
     app_env: str = "development"
     secret_key: str = "change-in-production"
