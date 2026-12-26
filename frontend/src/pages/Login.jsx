@@ -679,7 +679,7 @@ export default function Login() {
   }, [navigate])
 
   const handleTransitionDone = useCallback(() => {
-    navigate("/")
+    navigate("/dashboard")
   }, [navigate])
 
   return (
